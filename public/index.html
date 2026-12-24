@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AéroBillet — Trouvez le bon vol, présentez le bon prix</title>
+  <meta name="description" content="Recherche de billets d'avion en temps réel, comparaison des tarifs, fiche détaillée, devis client imprimable et réservation.">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <path d="M3 18.5 28 7l-6.5 18-5.2-6.8L3 18.5Z" fill="currentColor"/>
+            <path d="m16.3 18.2 11.7-11.2" stroke="#0b1f3a" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span><strong>AéroBillet</strong><small>Vols · Tarifs · Devis client</small></span>
+      </a>
+      <nav id="nav" class="nav" aria-label="Navigation principale">
+        <a href="index.html">Accueil</a>
+        <a href="recherche.html">Rechercher</a>
+        <a href="historique.html">Mes devis</a>
+      </nav>
+      <div class="header-actions">
+        <span id="providerBadge" class="badge badge-demo">Chargement…</span>
+        <button id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu">☰</button>
+      </div>
+    </div>
+  </header>
+  <div id="globalNotice" class="global-notice"><div class="container"><div class="notice hidden"></div></div></div>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-pill">✈ Recherche en temps réel · Prix transparents</span>
+          <h1>Votre prochain vol,<br><em>au meilleur prix.</em></h1>
+          <p class="lead">Comparez les offres de vols, affichez le montant exact du billet et présentez un devis clair à votre client en quelques clics.</p>
+          <div class="hero-badges">
+            <span class="hero-pill">✓ Tarifs TTC détaillés</span>
+            <span class="hero-pill">✓ Devis imprimable</span>
+            <span class="hero-pill">✓ Réservation multi-passagers</span>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><strong>40+</strong><span>Aéroports proposés</span></div>
+            <div class="hero-stat"><strong>5</strong><span>Devises disponibles</span></div>
+            <div class="hero-stat"><strong>24/7</strong><span>Recherche instantanée</span></div>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img src="assets/img/hero.svg" alt="Illustration d'un avion sur sa route entre Paris et New York">
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <section class="card search-panel" aria-label="Rechercher un billet d'avion">
+        <h2>Où souhaitez-vous aller ?</h2>
+        <p class="subtitle">Renseignez votre trajet pour consulter les offres et leurs tarifs.</p>
+        <form id="homeSearchForm" novalidate>
+          <div class="route-row">
+            <div class="field">
+              <label for="origin">Départ</label>
+              <input id="origin" type="text" placeholder="Paris (CDG)" autocomplete="off" required>
+              <div id="originSuggestions" class="suggestions" hidden></div>
+            </div>
+            <button type="button" id="swapBtn" class="swap-btn" title="Inverser départ et arrivée" aria-label="Inverser départ et arrivée">⇄</button>
+            <div class="field">
+              <label for="destination">Destination</label>
+              <input id="destination" type="text" placeholder="New York (JFK)" autocomplete="off" required>
+              <div id="destinationSuggestions" class="suggestions" hidden></div>
+            </div>
+          </div>
+          <div class="grid-fields">
+            <div class="field"><label for="departureDate">Date d'aller</label><input id="departureDate" type="date" required></div>
+            <div class="field"><label for="returnDate">Date de retour <span class="muted">(optionnel)</span></label><input id="returnDate" type="date"></div>
+            <div class="field"><label for="adults">Adultes</label><select id="adults">
+              <option value="1" selected>1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+              <option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option>
+            </select></div>
+            <div class="field"><label for="children">Enfants</label><select id="children">
+              <option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option>
+            </select></div>
+            <div class="field"><label for="infants">Bébés</label><select id="infants">
+              <option value="0" selected>0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+            </select></div>
+            <div class="field"><label for="travelClass">Classe</label><select id="travelClass">
+              <option value="ECONOMY" selected>Économique</option>
+              <option value="PREMIUM_ECONOMY">Économique premium</option>
+              <option value="BUSINESS">Affaires</option>
+              <option value="FIRST">Première</option>
+            </select></div>
+            <div class="field"><label for="currency">Devise</label><select id="currency">
+              <option value="EUR" selected>EUR — €</option><option value="USD">USD — $</option>
+              <option value="GBP">GBP — £</option><option value="MAD">MAD — DH</option><option value="CHF">CHF — Fr</option>
+            </select></div>
+          </div>
+          <div class="search-footer">
+            <label class="checkbox-label"><input id="nonStop" type="checkbox"><span>Vols directs uniquement</span></label>
+            <button type="submit" class="btn btn-primary btn-lg"><span class="btn-label">Voir les vols et les prix →</span></button>
+          </div>
+          <p id="searchError" class="error-text hidden" role="alert"></p>
+        </form>
+      </section>
+    </div>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Destinations populaires</span>
+          <div class="spark"></div>
+          <h2>Explorez les routes les plus recherchées</h2>
+          <p>Cliquez sur une destination pour lancer immédiatement une recherche et découvrir les tarifs disponibles.</p>
+        </div>
+        <div class="destinations">
+          <a class="dest-card dest-1" data-code="CDG" href="recherche.html?origin=CDG&destination=JFK">
+            <div class="dest-top"><span class="dest-tag">Amérique du Nord</span><h3>New York</h3><p>Paris CDG → New York JFK</p></div>
+            <span class="dest-cta">Voir les vols →</span>
+          </a>
+          <a class="dest-card dest-2" data-code="BCN" href="recherche.html?origin=CDG&destination=BCN">
+            <div class="dest-top"><span class="dest-tag">Espagne</span><h3>Barcelone</h3><p>Paris CDG → Barcelone BCN</p></div>
+            <span class="dest-cta">Voir les vols →</span>
+          </a>
+          <a class="dest-card dest-3" data-code="RAK" href="recherche.html?origin=CDG&destination=RAK">
+            <div class="dest-top"><span class="dest-tag">Maroc</span><h3>Marrakech</h3><p>Paris CDG → Marrakech RAK</p></div>
+            <span class="dest-cta">Voir les vols →</span>
+          </a>
+          <a class="dest-card dest-4" data-code="LHR" href="recherche.html?origin=CDG&destination=LHR">
+            <div class="dest-top"><span class="dest-tag">Royaume-Uni</span><h3>Londres</h3><p>Paris CDG → Londres LHR</p></div>
+            <span class="dest-cta">Voir les vols →</span>
+          </a>
+          <a class="dest-card dest-5" data-code="FCO" href="recherche.html?origin=CDG&destination=FCO">
+            <div class="dest-top"><span class="dest-tag">Italie</span><h3>Rome</h3><p>Paris CDG → Rome FCO</p></div>
+            <span class="dest-cta">Voir les vols →</span>
+          </a>
+          <a class="dest-card dest-6" data-code="DXB" href="recherche.html?origin=CDG&destination=DXB">
+            <div class="dest-top"><span class="dest-tag">Moyen-Orient</span><h3>Dubaï</h3><p>Paris CDG → Dubaï DXB</p></div>
+            <span class="dest-cta">Voir les vols →</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow">Simple et complet</span>
+          <div class="spark"></div>
+          <h2>De la recherche au devis client, sans friction</h2>
+          <p>Une expérience pensée pour les voyageurs comme pour les agences : des informations claires, un prix sans ambiguïté.</p>
+        </div>
+        <div class="steps">
+          <div class="card step-card">
+            <div class="step-num">1</div>
+            <h3>Recherchez</h3>
+            <p>Choisissez vos aéroports, dates, passagers et classe. Les offres et leurs montants s'affichent instantanément.</p>
+          </div>
+          <div class="card step-card">
+            <div class="step-num">2</div>
+            <h3>Comparez en détail</h3>
+            <p>Filtrez par prix, escales, compagnie ou horaire, puis consultez chaque segment, escale et décomposition des taxes.</p>
+          </div>
+          <div class="card step-card">
+            <div class="step-num">3</div>
+            <h3>Présentez ou réservez</h3>
+            <p>Éditez un devis client imprimable ou enregistrez une réservation multi-passagers avec confirmation et PNR.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2>Prêt à trouver le bon billet ?</h2>
+            <p>Les montants sont affichés TTC, taxes incluses, et restent consultables à tout moment dans votre historique.</p>
+          </div>
+          <a href="recherche.html" class="btn btn-coral btn-lg">Lancer une recherche →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>AéroBillet</strong> · Recherche de vols, présentation tarifaire & devis client</div>
+      <div class="footer-links">
+        <a href="index.html">Accueil</a><a href="recherche.html">Rechercher</a><a href="historique.html">Mes devis</a>
+        <span id="footerProvider" class="muted"></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/home.js"></script>
+</body>
+</html>

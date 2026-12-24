@@ -1,0 +1,5 @@
+.copilot-azure/
+.vercel/
+node_modules/
+.env
+data/

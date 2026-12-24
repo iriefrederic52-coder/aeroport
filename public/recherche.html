@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rechercher un vol — AéroBillet</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <path d="M3 18.5 28 7l-6.5 18-5.2-6.8L3 18.5Z" fill="currentColor"/>
+            <path d="m16.3 18.2 11.7-11.2" stroke="#0b1f3a" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span><strong>AéroBillet</strong><small>Vols · Tarifs · Devis client</small></span>
+      </a>
+      <nav id="nav" class="nav" aria-label="Navigation principale">
+        <a href="index.html">Accueil</a>
+        <a href="recherche.html">Rechercher</a>
+        <a href="historique.html">Mes devis</a>
+      </nav>
+      <div class="header-actions">
+        <span id="providerBadge" class="badge badge-demo">Chargement…</span>
+        <button id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu">☰</button>
+      </div>
+    </div>
+  </header>
+  <div id="globalNotice" class="global-notice"><div class="container"><div class="notice hidden"></div></div></div>
+
+  <section class="page-hero">
+    <div class="container">
+      <a class="back-link" href="index.html">← Accueil</a>
+      <h1>Recherche de billets d'avion</h1>
+      <p>Comparez les offres, filtrez selon vos critères et consultez le montant exact de chaque billet.</p>
+    </div>
+  </section>
+
+  <main class="container">
+    <section class="card search-compact" aria-label="Modifier la recherche">
+      <form id="searchForm" novalidate>
+        <div class="route-row">
+          <div class="field">
+            <label for="origin">Départ</label>
+            <input id="origin" type="text" autocomplete="off" required>
+            <div id="originSuggestions" class="suggestions" hidden></div>
+          </div>
+          <button type="button" id="swapBtn" class="swap-btn" title="Inverser départ et arrivée" aria-label="Inverser départ et arrivée">⇄</button>
+          <div class="field">
+            <label for="destination">Destination</label>
+            <input id="destination" type="text" autocomplete="off" required>
+            <div id="destinationSuggestions" class="suggestions" hidden></div>
+          </div>
+        </div>
+        <div class="grid-fields">
+          <div class="field"><label for="departureDate">Date d'aller</label><input id="departureDate" type="date" required></div>
+          <div class="field"><label for="returnDate">Retour <span class="muted">(optionnel)</span></label><input id="returnDate" type="date"></div>
+          <div class="field"><label for="adults">Adultes</label><select id="adults">
+            <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+            <option>6</option><option>7</option><option>8</option><option>9</option>
+          </select></div>
+          <div class="field"><label for="children">Enfants</label><select id="children">
+            <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option>
+            <option>5</option><option>6</option><option>7</option><option>8</option>
+          </select></div>
+          <div class="field"><label for="infants">Bébés</label><select id="infants">
+            <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option>
+          </select></div>
+          <div class="field"><label for="travelClass">Classe</label><select id="travelClass">
+            <option value="ECONOMY">Économique</option><option value="PREMIUM_ECONOMY">Économique premium</option>
+            <option value="BUSINESS">Affaires</option><option value="FIRST">Première</option>
+          </select></div>
+          <div class="field"><label for="currency">Devise</label><select id="currency">
+            <option value="EUR">EUR — €</option><option value="USD">USD — $</option>
+            <option value="GBP">GBP — £</option><option value="MAD">MAD — DH</option><option value="CHF">CHF — Fr</option>
+          </select></div>
+        </div>
+        <div class="search-footer">
+          <label class="checkbox-label"><input id="nonStop" type="checkbox"><span>Vols directs uniquement</span></label>
+          <button type="submit" id="searchBtn" class="btn btn-primary"><span class="btn-label">Rechercher les billets</span></button>
+        </div>
+        <p id="searchError" class="error-text hidden" role="alert"></p>
+      </form>
+    </section>
+
+    <section id="resultsSection" class="hidden" aria-label="Résultats">
+      <div class="results-header">
+        <div>
+          <h2 id="resultsTitle">Offres disponibles</h2>
+          <p id="resultsSubtitle" class="muted"></p>
+        </div>
+        <div class="field" style="min-width:210px">
+          <label for="sortSelect">Trier par</label>
+          <select id="sortSelect">
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+            <option value="duration-asc">Durée la plus courte</option>
+            <option value="departure-asc">Départ le plus tôt</option>
+            <option value="arrival-asc">Arrivée la plus tôt</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="results-layout">
+        <aside class="card filters" aria-label="Filtres">
+          <div class="filters-title"><h3>Filtres</h3><button type="button" id="resetFilters" class="link-btn">Réinitialiser</button></div>
+          <div class="filter-group">
+            <label for="maxPrice">Prix maximum <strong id="maxPriceLabel">—</strong></label>
+            <input id="maxPrice" type="range" min="0" max="100" value="100">
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Escales</span>
+            <label class="checkbox-label"><input type="radio" name="stopsFilter" value="all" checked> Tous les vols</label>
+            <label class="checkbox-label"><input type="radio" name="stopsFilter" value="0"> Direct uniquement</label>
+            <label class="checkbox-label"><input type="radio" name="stopsFilter" value="1"> 1 escale maximum</label>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Heure de départ</span>
+            <select id="departureWindow">
+              <option value="all">Toute la journée</option>
+              <option value="morning">Matin (05h–12h)</option>
+              <option value="afternoon">Après-midi (12h–18h)</option>
+              <option value="evening">Soir (18h–00h)</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <span class="filter-label">Compagnies</span>
+            <div id="airlineFilters" class="airline-filters"></div>
+          </div>
+        </aside>
+        <div id="offersList" class="offers-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>AéroBillet</strong> · Recherche de vols, présentation tarifaire & devis client</div>
+      <div class="footer-links">
+        <a href="index.html">Accueil</a><a href="recherche.html">Rechercher</a><a href="historique.html">Mes devis</a>
+        <span id="footerProvider" class="muted"></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/recherche.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réservation — AéroBillet</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <path d="M3 18.5 28 7l-6.5 18-5.2-6.8L3 18.5Z" fill="currentColor"/>
+            <path d="m16.3 18.2 11.7-11.2" stroke="#0b1f3a" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span><strong>AéroBillet</strong><small>Vols · Tarifs · Devis client</small></span>
+      </a>
+      <nav id="nav" class="nav" aria-label="Navigation principale">
+        <a href="index.html">Accueil</a>
+        <a href="recherche.html">Rechercher</a>
+        <a href="historique.html">Mes devis</a>
+      </nav>
+      <div class="header-actions">
+        <span id="providerBadge" class="badge badge-demo">Chargement…</span>
+        <button id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu">☰</button>
+      </div>
+    </div>
+  </header>
+  <div id="globalNotice" class="global-notice"><div class="container"><div class="notice hidden"></div></div></div>
+
+  <section class="page-hero">
+    <div class="container">
+      <a class="back-link" href="vol.html">← Retour à la fiche du vol</a>
+      <h1>Réservation du vol</h1>
+      <p>Renseignez le client et chaque passager pour enregistrer la réservation.</p>
+    </div>
+  </section>
+
+  <main class="container page-content">
+    <div class="two-col">
+      <div>
+        <div id="bookingNotice" class="notice hidden" style="margin-bottom:18px"></div>
+        <section class="card panel">
+          <h2>Client / contact</h2>
+          <form id="bookingForm" class="form-stack" novalidate>
+            <div class="form-grid">
+              <div class="field"><label for="bookClientName">Nom complet du client *</label><input id="bookClientName" required placeholder="Ex. Marie Durand"></div>
+              <div class="field"><label for="bookClientEmail">Adresse e-mail *</label><input id="bookClientEmail" type="email" required placeholder="marie@exemple.fr"></div>
+              <div class="field"><label for="bookClientPhone">Téléphone *</label><input id="bookClientPhone" type="tel" required placeholder="06 12 34 56 78"></div>
+            </div>
+            <div id="travelerFields"></div>
+            <p class="hint">Aucune donnée de carte bancaire n'est collectée ici. Le paiement et l'émission du billet sont assurés séparément par le prestataire de paiement ou l'agence.</p>
+            <p id="bookingError" class="error-text hidden" role="alert"></p>
+            <div class="form-actions">
+              <a href="devis.html" class="btn btn-ghost">Faire un devis d'abord</a>
+              <button type="submit" id="bookingSubmit" class="btn btn-coral"><span class="btn-label">Confirmer la réservation</span></button>
+            </div>
+          </form>
+        </section>
+      </div>
+      <aside class="card summary-card">
+        <h3>Récapitulatif</h3>
+        <div id="summaryContent"><p class="muted">Chargement…</p></div>
+        <div class="summary-actions">
+          <a href="vol.html" class="btn btn-ghost btn-block">Voir le détail du vol</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>AéroBillet</strong> · Recherche de vols, présentation tarifaire & devis client</div>
+      <div class="footer-links">
+        <a href="index.html">Accueil</a><a href="recherche.html">Rechercher</a><a href="historique.html">Mes devis</a>
+        <span id="footerProvider" class="muted"></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/reservation.js"></script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fiche détaillée du vol — AéroBillet</title>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <path d="M3 18.5 28 7l-6.5 18-5.2-6.8L3 18.5Z" fill="currentColor"/>
+            <path d="m16.3 18.2 11.7-11.2" stroke="#0b1f3a" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span><strong>AéroBillet</strong><small>Vols · Tarifs · Devis client</small></span>
+      </a>
+      <nav id="nav" class="nav" aria-label="Navigation principale">
+        <a href="index.html">Accueil</a>
+        <a href="recherche.html">Rechercher</a>
+        <a href="historique.html">Mes devis</a>
+      </nav>
+      <div class="header-actions">
+        <span id="providerBadge" class="badge badge-demo">Chargement…</span>
+        <button id="menuToggle" class="menu-toggle" aria-label="Ouvrir le menu">☰</button>
+      </div>
+    </div>
+  </header>
+  <div id="globalNotice" class="global-notice"><div class="container"><div class="notice hidden"></div></div></div>
+
+  <section class="page-hero">
+    <div class="container">
+      <a class="back-link" href="recherche.html">← Retour aux résultats</a>
+      <h1>Fiche détaillée du vol</h1>
+      <p id="detailSubtitle">Chargement de l'offre…</p>
+    </div>
+  </section>
+
+  <main class="container page-content">
+    <div class="two-col">
+      <div>
+        <section class="card panel">
+          <h2>Itinéraire</h2>
+          <div id="timeline" class="timeline"><p class="muted">Chargement…</p></div>
+        </section>
+        <section class="card panel">
+          <h2>Détail du tarif</h2>
+          <div id="fareBreakdown" class="price-breakdown"></div>
+          <p id="fareHint" class="hint" style="margin-top:12px"></p>
+        </section>
+        <section class="card panel">
+          <h2>Informations complémentaires</h2>
+          <div id="extraInfo" class="price-breakdown"></div>
+        </section>
+      </div>
+      <aside class="card summary-card">
+        <div id="summaryContent"><p class="muted">Chargement…</p></div>
+        <div class="summary-actions">
+          <a id="quoteLink" href="devis.html" class="btn btn-secondary btn-block">Établir un devis client</a>
+          <a id="bookLink" href="reservation.html" class="btn btn-primary btn-block">Réserver ce vol</a>
+          <a href="recherche.html" class="btn btn-ghost btn-block">Comparer d'autres offres</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>AéroBillet</strong> · Recherche de vols, présentation tarifaire & devis client</div>
+      <div class="footer-links">
+        <a href="index.html">Accueil</a><a href="recherche.html">Rechercher</a><a href="historique.html">Mes devis</a>
+        <span id="footerProvider" class="muted"></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/common.js"></script>
+  <script src="assets/js/vol.js"></script>
+</body>
+</html>

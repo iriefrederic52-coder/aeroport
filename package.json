@@ -1,0 +1,15 @@
+{
+  "name": "aerobillet",
+  "version": "1.0.0",
+  "description": "Application de recherche de billets d'avion, présentation des prix, devis client et réservation (API Amadeus)",
+  "private": true,
+  "type": "commonjs",
+  "main": "server.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}
