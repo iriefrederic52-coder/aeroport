@@ -1,5 +1,7 @@
 .copilot-azure/
 .vercel/
+.next/
+out/
 node_modules/
 .env
 data/

@@ -1,33 +1,35 @@
-# AéroBillet
+# AéroBillet (Next.js)
 
-Application web de **recherche de billets d'avion** avec présentation du **montant du billet**, filtres et tri, fiche détaillée du vol, devis client imprimable et parcours de réservation — prête pour **Vercel** (Node.js serverless, zéro dépendance npm).
+Application web **Next.js 16 (App Router)** de recherche de billets d'avion avec présentation du **montant du billet**, filtres et tri, fiche détaillée du vol, devis client imprimable et réservation multi-passagers — prête pour **Vercel** et l'**API Amadeus Self-Service**.
+
+## Démarrage local
+
+Prérequis : **Node.js 20.9+**.
+
+```powershell
+npm install
+npm run dev
+```
+
+Ouvrir **http://localhost:3000** (ou `$env:PORT=3123; npm run dev` si le port 3000 est occupé).
+
+Pour activer les vols réels en local, copier `.env.example` vers `.env` et renseigner les clés Amadeus + `SESSION_SECRET`.
 
 ## Déploiement sur Vercel
 
-### 1. Préparer le dépôt Git
+Le dépôt GitHub est connecté : **https://github.com/iriefrederic52-coder/aeroport.git**
+
+- **Depuis Vercel** : *Add New… → Project* → importer le dépôt → **Deploy** (Next.js détecté automatiquement par `vercel.json`).
+- **Depuis le terminal** (authentification Vercel requise) :
 
 ```powershell
-git init
-git add .
-git commit -m "Application AeroBillet"
+npx vercel login
+npx vercel --prod
 ```
 
-> `.env`, `.vercel/` et `data/` sont ignorés par `.gitignore` : ne jamais committer vos clés API.
+### Variables d'environnement Vercel
 
-### 2. Déployer
-
-Deux options :
-- **Depuis le site Vercel** : *Add New… → Project* → importer le dépôt GitHub/GitLab/Bitbucket → **Deploy**. Vercel détecte automatiquement `vercel.json`, sert `public/` à la racine et déploie les fonctions de `api/`.
-- **Depuis le terminal** (Internet + compte Vercel requis) :
-
-```powershell
-npx vercel          # preview
-npx vercel --prod   # production
-```
-
-### 3. Configurer les variables d'environnement Vercel
-
-Dans **Project → Settings → Environment Variables**, ajouter :
+Dans **Project → Settings → Environment Variables**, puis **Redeploy** :
 
 | Variable | Valeur | Obligatoire |
 |---|---|---|
@@ -35,80 +37,31 @@ Dans **Project → Settings → Environment Variables**, ajouter :
 | `AMADEUS_CLIENT_SECRET` | Client Secret Amadeus | Pour les vols réels |
 | `AMADEUS_HOST` | `https://test.api.amadeus.com` (test) ou `https://api.amadeus.com` (prod) | Recommandé |
 | `DEFAULT_CURRENCY` | `EUR` | Recommandé |
-| `SESSION_SECRET` | Chaîne aléatoire longue (ex. générée avec `openssl rand -hex 32`) | **Oui en production** |
+| `SESSION_SECRET` | Chaîne aléatoire longue (ex. `openssl rand -hex 32`) | **Oui en production** |
 | `DEMO_MODE` | `false` | Optionnel |
 
-Puis **Redeploy** pour appliquer les variables.
+Sans clés Amadeus, l'application fonctionne en **mode démonstration** clairement signalé, pour valider l'interface immédiatement.
 
-> Sans clés Amadeus, le site déployé fonctionne en **mode démonstration** (offres fictives clairement signalées), ce qui permet de valider l'interface immédiatement.
-
-### 4. Obtenir les clés Amadeus (test gratuit)
+### Obtenir les clés Amadeus (test gratuit)
 
 1. Créer un compte sur [Amadeus for Developers — Self-Service](https://developers.amadeus.com/self-service).
 2. **My Apps → Create New App** (environnement **Test**).
 3. Copier `Client ID` et `Client Secret` dans les variables Vercel ci-dessus.
 
-## Fonctionnalités
+## Pages (App Router)
 
-| Fonctionnalité | Détail |
+| Route | Rôle |
 |---|---|
-| Recherche | Départ / destination avec autocomplétion IATA, aller simple ou aller-retour, passagers, classe, devise, vol direct |
-| Prix | **Montant total affiché en évidence** sur chaque offre, décomposition tarif de base + taxes |
-| Filtres & tri | Prix maximum, escales, fenêtre horaire, compagnies ; tri par prix, durée, départ ou arrivée |
-| Fiche détaillée | Chronologie des segments, escales, terminaux, appareil, bagages inclus, détail des taxes |
-| Devis client | Formulaire client → aperçu du devis numéroté (`DEV-…`), impression / PDF |
-| Réservation | Formulaire **multi-passagers** adapté à la recherche → `Flight Offers Pricing` puis `Flight Orders` Amadeus (ou simulation en mode démo), confirmation avec référence et PNR |
-| Historique | Devis et réservations enregistrés avec ré-impression à tout moment |
+| `/` | Accueil : hero illustré, recherche, destinations populaires, parcours |
+| `/recherche` | Résultats, filtres (prix, escales, horaires, compagnies), tri |
+| `/vol` | Fiche détaillée : segments, escales, terminaux, appareil, bagages, détail du tarif |
+| `/devis` | Devis client numéroté avec aperçu et impression / PDF |
+| `/reservation` | Réservation multi-passagers et confirmation imprimable |
+| `/historique` | Devis et réservations enregistrés avec ré-impression |
 
-### Dimensionnement Vercel
+L'offre choisie est conservée dans `sessionStorage` puis revalidée côté serveur via `POST /api/offers/resolve` (jeton HMAC signé, TTL 45 min).
 
-- **Stateless** : le serveur ne conserve pas les offres en mémoire entre instances ; chaque offre est renvoyée au navigateur avec un **jeton signé HMAC** (valable 45 min) vérifié lors du devis ou de la réservation. Le prix ne peut donc pas être falsifié côté client, et un devis fonctionne même si la requête change d'instance.
-- **Historique** : sur Vercel, le système de fichiers est en lecture seule ; les devis et réservations sont écrits dans `/tmp` (éphémère, non partagé entre instances). Pour un historique persistant, brancher une base de données (par ex. Vercel Postgres / Supabase) sur `lib/store.js`.
-- **Paiement en ligne** : aucune donnée bancaire n'est collectée. Amadeus Self-Service crée un ordre de réservation, mais le **règlement et l'émission du billet** nécessitent un prestataire de paiement (PSP) et un accord de distribution (BSP/ARC).
-
-## Développement local
-
-Prérequis : **Node.js 18+**, aucune installation npm.
-
-```powershell
-node server.js
-```
-
-Ouvrir **http://localhost:3000** (ou définir `PORT=3123` si le 3000 est occupé : `$env:PORT=3123; node server.js`).
-
-Pour activer les vols réels en local, copier `.env.example` vers `.env` et renseigner les clés Amadeus + `SESSION_SECRET`.
-
-## Structure
-
-```
-vercel.json          Configuration Vercel (runtime nodejs22.x + en-têtes de sécurité)
-api/*.js             Fonctions serverless Vercel (une par route /api/…)
-server.js            Serveur local autonome (réutilise lib/handler.js)
-lib/handler.js       Logique HTTP partagée : validation, routes API, fichiers statiques
-lib/amadeus.js       Client OAuth2 + Flight Offers Search / Pricing / Orders / Locations
-lib/token.js         Signature HMAC des offres (fonctionnement stateless sur Vercel)
-lib/demo-data.js     Générateur d'offres de démonstration déterministes
-lib/offers.js        Normalisation des offres et formatage français
-lib/airports.js      Base locale d'aéroports IATA + géodésie
-lib/store.js         Enregistrement des devis / réservations (data/records.json ou /tmp sur Vercel)
-public/              Site multi-pages : index.html, recherche.html, vol.html, devis.html,
-                     reservation.html, historique.html + assets/ (css, js, img)
-```
-
-## Pages du site
-
-| Page | Rôle |
-|---|---|
-| `index.html` | Accueil : recherche, destinations populaires, présentation du parcours |
-| `recherche.html` | Résultats, filtres (prix, escales, horaires, compagnies), tri |
-| `vol.html` | Fiche détaillée : segments, escales, terminaux, appareil, bagages, détail du tarif |
-| `devis.html` | Devis client numéroté avec aperçu et impression / PDF |
-| `reservation.html` | Réservation multi-passagers et confirmation imprimable |
-| `historique.html` | Liste des devis et réservations avec ré-impression |
-
-La sélection d'une offre est conservée dans `sessionStorage` puis revalidée côté serveur via `/api/offers/resolve` (jeton HMAC signé).
-
-## Routes API
+## Routes API (Route Handlers)
 
 | Méthode | Route | Rôle |
 |---|---|---|
@@ -116,8 +69,43 @@ La sélection d'une offre est conservée dans `sessionStorage` puis revalidée c
 | `GET` | `/api/health` | Contrôle de santé |
 | `GET` | `/api/airports?q=` | Autocomplétion aéroports |
 | `POST` | `/api/search` | Recherche d'offres normalisées avec prix + jeton signé |
-| `POST` | `/api/offers/resolve` | Récupération d'une offre à partir de son jeton signé (entre pages) |
+| `POST` | `/api/offers/resolve` | Récupération d'une offre à partir de son jeton signé |
 | `GET` | `/api/offers/:id` | Détail d'une offre |
 | `POST` | `/api/quote` | Création d'un devis client |
 | `POST` | `/api/booking` | Création d'une réservation (Amadeus ou démo) |
 | `GET` | `/api/records` | Historique des devis et réservations |
+
+## Architecture
+
+```
+app/
+  layout.jsx           Mise en page globale (en-tête, pied de page, modale document)
+  globals.css          Design system (responsive + impression)
+  page.jsx             Accueil
+  recherche/page.jsx   Résultats & filtres
+  vol/page.jsx         Fiche détaillée
+  devis/page.jsx       Devis client
+  reservation/page.jsx Réservation
+  historique/page.jsx  Historique
+  api/*/route.js       Route Handlers Next.js (délèguent à lib/handler.js)
+components/            Composants React réutilisables
+lib/
+  handler.js           Logique API partagée : validation, routes, jetons signés
+  next-api.js          Adaptateur Request/Response → handleApi
+  amadeus.js           Client OAuth2 + Flight Offers Search / Pricing / Orders / Locations
+  token.js             Signature HMAC des offres (stateless sur Vercel)
+  demo-data.js         Générateur d'offres de démonstration
+  offers.js            Normalisation des offres et formatage français
+  airports.js          Base locale d'aéroports IATA + géodésie
+  store.js             Devis / réservations (data/records.json en local, /tmp sur Vercel)
+  client/              Utilitaires et hook côté client
+public/assets/img/     Illustration hero et favicon
+next.config.mjs        En-têtes de sécurité
+vercel.json            Détection Next.js + en-têtes
+```
+
+## Notes de production
+
+- **Stateless** : le prix est signé HMAC dans le jeton envoyé au navigateur, vérifié à chaque devis/réservation ; aucune falsification possible et compatibilité avec plusieurs instances serverless.
+- **Historique** : sur Vercel, `/tmp` est éphémère et non partagé entre instances. Pour un historique persistant, brancher une base de données (Vercel Postgres / Supabase) dans `lib/store.js`.
+- **Paiement en ligne** : aucune donnée bancaire n'est collectée. Amadeus Self-Service crée un ordre de réservation mais le **règlement et l'émission du billet** nécessitent un PSP et un accord de distribution (BSP/ARC).

@@ -1,15 +1,19 @@
 {
   "name": "aerobillet",
-  "version": "1.0.0",
-  "description": "Application de recherche de billets d'avion, présentation des prix, devis client et réservation (API Amadeus)",
+  "version": "2.0.0",
   "private": true,
-  "type": "commonjs",
-  "main": "server.js",
-  "engines": {
-    "node": ">=18"
-  },
+  "description": "Application Next.js de recherche de billets d'avion, présentation des prix, devis client et réservation (API Amadeus)",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "engines": {
+    "node": ">=20.9"
   }
 }
