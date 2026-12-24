@@ -14,7 +14,9 @@ function RenderLeg({ leg }) {
       </div>
       <div className="leg-line">
         <div className="leg-duration">{fmtDuration(leg.durationMinutes)}</div>
-        <div className="leg-bar" />
+        <div className="leg-bar">
+          <span className="leg-plane" aria-hidden="true">✈</span>
+        </div>
         <div>
           {leg.stops === 0
             ? <span className="chip chip-green">Direct</span>

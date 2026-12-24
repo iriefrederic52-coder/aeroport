@@ -341,8 +341,7 @@ a { color: inherit; text-decoration: none; }
 .empty-state p { color: var(--muted); margin: 0 0 16px; }
 .empty-icon { font-size: 2.2rem; }
 
-.skeleton { height: 140px; border-radius: var(--radius); background: linear-gradient(90deg, #eaf0f7 25%, #f5f8fc 50%, #eaf0f7 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
-@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton { height: 140px; border-radius: var(--radius); }
 
 /* ---------- Pages détail / devis / réservation ---------- */
 .page-content { padding: 30px 0 64px; }
@@ -446,7 +445,198 @@ a { color: inherit; text-decoration: none; }
   .segment-row { grid-template-columns: 72px 1fr 72px; }
 }
 
+/* ============================================================
+   Animations & micro-interactions
+   ============================================================ */
+:root {
+  --ease-out-expo: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.16, 1, .3, 1);
+}
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes progressSweep {
+  0% { transform: scaleX(0); opacity: 1; }
+  70% { transform: scaleX(.82); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(24px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes heroArtIn {
+  from { opacity: 0; transform: translateY(32px) scale(.94) rotate(-3deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes orbDrift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-40px, 32px, 0) scale(1.15); }
+}
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(22px) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes sheen {
+  from { transform: translateX(-160%) skewX(-20deg); }
+  to { transform: translateX(260%) skewX(-20deg); }
+}
+@keyframes livePulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: .55; }
+}
+@keyframes underlineIn {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes flyAcross {
+  from { left: 1%; opacity: 0; transform: translateY(-50%) rotate(-8deg); }
+  14%, 86% { opacity: 1; }
+  to { left: 99%; opacity: 0; transform: translateY(-50%) rotate(-8deg); }
+}
+@keyframes suggestIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Transition entre pages + barre de progression */
+.route-transition { animation: pageIn .5s var(--ease-out-expo) both; }
+.nav-progress {
+  position: fixed; top: 70px; left: 0; right: 0; height: 2px; z-index: 90;
+  background: linear-gradient(90deg, var(--cyan), var(--blue), var(--coral));
+  transform-origin: left center; pointer-events: none;
+  animation: progressSweep .65s var(--ease-out-expo) both;
+}
+
+/* Révélation au défilement (IntersectionObserver) */
+[data-reveal] {
+  transition: opacity .75s var(--ease-out-expo) var(--reveal-delay, 0ms),
+              transform .75s var(--ease-out-expo) var(--reveal-delay, 0ms),
+              filter .75s var(--ease-out-expo) var(--reveal-delay, 0ms);
+}
+.motion-ready [data-reveal]:not(.is-visible) {
+  opacity: 0;
+  transform: translateY(26px) scale(.985);
+  filter: blur(4px);
+}
+
+/* En-tête & navigation */
+.brand-mark { transition: transform .4s var(--ease-spring), box-shadow .35s ease; }
+.brand:hover .brand-mark { transform: rotate(-8deg) scale(1.07); box-shadow: 0 10px 26px rgba(26, 115, 232, .5); }
+.nav a { transition: background .2s ease, color .2s ease, transform .2s var(--ease-out-expo); }
+.nav a:hover { transform: translateY(-1px); }
+.nav a.active::after { transform-origin: left center; animation: underlineIn .4s var(--ease-out-expo) both; }
+.badge::before { transition: transform .3s ease; }
+.badge-live::before, .badge-demo::before { animation: livePulse 2.4s ease-in-out infinite; }
+.notice { animation: fadeUp .4s var(--ease-out-expo) both; }
+
+/* Boutons : élévation + balayage lumineux */
+.btn { transition: transform .25s var(--ease-spring), box-shadow .25s ease, background .2s ease, border-color .2s ease; }
+.btn > span { position: relative; z-index: 1; }
+.btn:hover:not(:disabled) { transform: translateY(-2px); }
+.btn:active:not(:disabled) { transform: translateY(0) scale(.98); }
+.btn-primary, .btn-coral { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary::after, .btn-coral::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .3), transparent);
+  transform: translateX(-160%) skewX(-20deg); pointer-events: none;
+}
+.btn-primary:hover:not(:disabled)::after, .btn-coral:hover:not(:disabled)::after { animation: sheen .75s ease-out; }
+.btn:focus-visible, .field input:focus-visible, .field select:focus-visible, .swap-btn:focus-visible {
+  outline: 2px solid var(--cyan); outline-offset: 2px;
+}
+
+/* Hero : entrée en cascade + aurores animées */
+.hero-orb { position: absolute; border-radius: 50%; pointer-events: none; filter: blur(60px); opacity: .45; z-index: 1; }
+.hero-orb-1 {
+  width: 360px; height: 360px; top: -120px; right: -60px;
+  background: radial-gradient(circle, rgba(0, 180, 216, .6), transparent 70%);
+  animation: orbDrift 14s ease-in-out infinite alternate;
+}
+.hero-orb-2 {
+  width: 300px; height: 300px; bottom: -100px; left: -60px;
+  background: radial-gradient(circle, rgba(255, 122, 89, .45), transparent 70%);
+  animation: orbDrift 18s ease-in-out infinite alternate-reverse;
+}
+.hero .hero-pill:first-child, .hero h1, .hero p.lead, .hero-badges, .hero-stats {
+  animation: heroIn .8s var(--ease-out-expo) both;
+}
+.hero h1 { animation-delay: .08s; }
+.hero p.lead { animation-delay: .16s; }
+.hero-badges { animation-delay: .24s; }
+.hero-stats { animation-delay: .32s; }
+.hero-badges .hero-pill { animation: heroIn .55s var(--ease-out-expo) both; }
+.hero-badges .hero-pill:nth-child(2) { animation-delay: .06s; }
+.hero-badges .hero-pill:nth-child(3) { animation-delay: .12s; }
+.hero-art { animation: heroArtIn 1s var(--ease-out-expo) .15s both; }
+.hero-art img { animation: float 6s ease-in-out 1.15s infinite; }
+.hero-stat { transition: transform .3s var(--ease-spring), background .25s ease; }
+.hero-stat:hover { transform: translateY(-3px); background: rgba(255, 255, 255, .16); }
+
+/* Panneau de recherche & autocomplétion */
+.search-panel, .search-compact { animation: cardIn .75s var(--ease-out-expo) .12s both; }
+.suggestions { animation: suggestIn .2s ease-out both; }
+.suggestion { transition: background .16s ease, padding-left .2s var(--ease-out-expo); }
+.suggestion:hover, .suggestion.active { padding-left: 18px; }
+.swap-btn { transition: transform .4s var(--ease-spring), background .2s ease, box-shadow .2s ease; }
+.swap-btn:hover { box-shadow: 0 6px 16px rgba(26, 115, 232, .18); }
+
+/* Destinations & cartes d'étapes */
+.dest-card { transition: transform .4s var(--ease-spring), box-shadow .35s ease; }
+.dest-card:hover { transform: translateY(-7px); box-shadow: 0 18px 38px rgba(11, 31, 58, .18); }
+.dest-card::before, .dest-card::after { transition: transform .5s var(--ease-out-expo), background .3s ease; }
+.dest-card:hover::before { transform: scale(1.4); background: rgba(255, 255, 255, .18); }
+.dest-card:hover::after { transform: translate(-6px, -6px) scale(1.06); }
+.dest-card .dest-cta { transition: background .25s ease, transform .3s var(--ease-spring); }
+.dest-card:hover .dest-cta { transform: translateX(4px); }
+.step-card { transition: transform .35s var(--ease-spring), box-shadow .3s ease, border-color .3s ease; }
+.step-card:hover { transform: translateY(-4px); border-color: #bcd6f4; box-shadow: var(--shadow); }
+.step-num { transition: transform .4s var(--ease-spring); }
+.step-card:hover .step-num { transform: rotate(-8deg) scale(1.08); }
+.cta-band { animation: cardIn .8s var(--ease-out-expo) both; }
+
+/* Offres : entrée, élévation, avion qui file sur la ligne */
+.offer-card { transition: transform .32s var(--ease-spring), box-shadow .3s ease, border-color .25s ease; }
+.offer-card:hover { transform: translateY(-4px); border-color: #9cc6f5; box-shadow: 0 18px 40px rgba(11, 31, 58, .12); }
+.price-amount {
+  background: linear-gradient(135deg, var(--blue-dark), var(--cyan), var(--blue-dark));
+  background-size: 200% 100%; transition: background-position .6s var(--ease-out-expo);
+}
+.offer-card:hover .price-amount { background-position: 100% 0; }
+.leg-plane {
+  position: absolute; top: 50%; left: 1%; font-size: 12px; line-height: 1; color: var(--blue);
+  opacity: 0; pointer-events: none;
+}
+.offer-card:hover .leg-plane { animation: flyAcross 1.5s var(--ease-out-expo) infinite; }
+
+/* Détail, formulaires, historique */
+.timeline-leg { animation: fadeUp .5s var(--ease-out-expo) both; }
+.timeline-leg:nth-child(2) { animation-delay: .09s; }
+.fieldset { animation: fadeUp .5s var(--ease-out-expo) both; }
+.record-row { transition: transform .28s var(--ease-spring), box-shadow .28s ease, border-color .2s ease; }
+.record-row:hover { transform: translateX(5px); box-shadow: var(--shadow-sm); }
+.skeleton {
+  background: linear-gradient(110deg, #e9f0f8 8%, #f7fafd 18%, #e9f0f8 33%);
+  background-size: 220% 100%; animation: shimmer 1.5s linear infinite;
+}
+@keyframes shimmer { to { background-position: -220% 0; } }
+
+/* Modale document */
+.modal-backdrop { animation: fadeIn .28s ease both; }
+.modal-panel { animation: pop .42s var(--ease-spring) both; }
+@keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+
 @media print {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
   body { background: #fff; }
   .site-header, .global-notice, main, .site-footer, .modal-backdrop, .modal-header, .modal-footer { display: none !important; }
   #documentModal { display: block !important; position: static; padding: 0; }

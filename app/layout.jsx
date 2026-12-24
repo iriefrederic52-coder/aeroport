@@ -1,5 +1,7 @@
 import './globals.css';
 import DocumentModal from '@/components/DocumentModal';
+import MotionRoot from '@/components/MotionRoot';
+import RouteTransition from '@/components/RouteTransition';
 import SiteFooter from '@/components/SiteFooter';
 import SiteHeader from '@/components/SiteHeader';
 
@@ -13,8 +15,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="fr" data-scroll-behavior="smooth">
       <body>
+        <MotionRoot />
         <SiteHeader />
-        {children}
+        <RouteTransition>{children}</RouteTransition>
         <SiteFooter />
         <DocumentModal />
       </body>

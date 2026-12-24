@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Reveal from '@/components/Reveal';
 import SearchForm from '@/components/SearchForm';
 import { defaultSearchParams } from '@/lib/client/ui';
 
@@ -18,6 +19,8 @@ export default function HomePage() {
   return (
     <main>
       <section className="hero">
+        <div className="hero-orb hero-orb-1" aria-hidden="true" />
+        <div className="hero-orb hero-orb-2" aria-hidden="true" />
         <div className="container hero-grid">
           <div>
             <span className="hero-pill">✈ Recherche en temps réel · Prix transparents</span>
@@ -46,27 +49,28 @@ export default function HomePage() {
 
       <section className="section">
         <div className="container">
-          <div className="section-head">
+          <Reveal className="section-head">
             <span className="eyebrow">Destinations populaires</span>
             <div className="spark" />
             <h2>Explorez les routes les plus recherchées</h2>
             <p>Cliquez sur une destination pour lancer immédiatement une recherche et découvrir les tarifs disponibles.</p>
-          </div>
+          </Reveal>
           <div className="destinations">
-            {DESTINATIONS.map((d) => (
-              <Link
-                key={d.code}
-                className={`dest-card ${d.cls}`}
-                data-code={d.code}
-                href={`/recherche?origin=${d.from}&destination=${d.code}`}
-              >
-                <div className="dest-top">
-                  <span className="dest-tag">{d.tag}</span>
-                  <h3>{d.city}</h3>
-                  <p>{d.from} → {d.code}</p>
-                </div>
-                <span className="dest-cta">Voir les vols →</span>
-              </Link>
+            {DESTINATIONS.map((d, i) => (
+              <Reveal key={d.code} delay={i * 70}>
+                <Link
+                  className={`dest-card ${d.cls}`}
+                  data-code={d.code}
+                  href={`/recherche?origin=${d.from}&destination=${d.code}`}
+                >
+                  <div className="dest-top">
+                    <span className="dest-tag">{d.tag}</span>
+                    <h3>{d.city}</h3>
+                    <p>{d.from} → {d.code}</p>
+                  </div>
+                  <span className="dest-cta">Voir les vols →</span>
+                </Link>
+              </Reveal>
             ))}
           </div>
         </div>
@@ -74,41 +78,39 @@ export default function HomePage() {
 
       <section className="section" style={{ background: '#fff', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
         <div className="container">
-          <div className="section-head">
+          <Reveal className="section-head">
             <span className="eyebrow">Simple et complet</span>
             <div className="spark" />
             <h2>De la recherche au devis client, sans friction</h2>
             <p>Une expérience pensée pour les voyageurs comme pour les agences : des informations claires, un prix sans ambiguïté.</p>
-          </div>
+          </Reveal>
           <div className="steps">
-            <div className="card step-card">
-              <div className="step-num">1</div>
-              <h3>Recherchez</h3>
-              <p>Choisissez vos aéroports, dates, passagers et classe. Les offres et leurs montants s'affichent instantanément.</p>
-            </div>
-            <div className="card step-card">
-              <div className="step-num">2</div>
-              <h3>Comparez en détail</h3>
-              <p>Filtrez par prix, escales, compagnie ou horaire, puis consultez chaque segment, escale et décomposition des taxes.</p>
-            </div>
-            <div className="card step-card">
-              <div className="step-num">3</div>
-              <h3>Présentez ou réservez</h3>
-              <p>Éditez un devis client imprimable ou enregistrez une réservation multi-passagers avec confirmation et PNR.</p>
-            </div>
+            {[
+              { n: '1', title: 'Recherchez', text: 'Choisissez vos aéroports, dates, passagers et classe. Les offres et leurs montants s’affichent instantanément.' },
+              { n: '2', title: 'Comparez en détail', text: 'Filtrez par prix, escales, compagnie ou horaire, puis consultez chaque segment, escale et décomposition des taxes.' },
+              { n: '3', title: 'Présentez ou réservez', text: 'Éditez un devis client imprimable ou enregistrez une réservation multi-passagers avec confirmation et PNR.' },
+            ].map((s, i) => (
+              <Reveal className="card step-card" key={s.n} delay={i * 90}>
+                <div className="step-num">{s.n}</div>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
       <section className="section">
         <div className="container">
-          <div className="cta-band">
-            <div>
-              <h2>Prêt à trouver le bon billet ?</h2>
-              <p>Les montants sont affichés TTC, taxes incluses, et restent consultables à tout moment dans votre historique.</p>
+          <Reveal>
+            <div className="cta-band">
+              <div>
+                <h2>Prêt à trouver le bon billet ?</h2>
+                <p>Les montants sont affichés TTC, taxes incluses, et restent consultables à tout moment dans votre historique.</p>
+              </div>
+              <Link href="/recherche" className="btn btn-coral btn-lg"><span>Lancer une recherche →</span></Link>
             </div>
-            <Link href="/recherche" className="btn btn-coral btn-lg">Lancer une recherche →</Link>
-          </div>
+          </Reveal>
         </div>
       </section>
     </main>
