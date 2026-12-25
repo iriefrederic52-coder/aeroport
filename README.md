@@ -13,7 +13,16 @@ npm run dev
 
 Ouvrir **http://localhost:3000** (ou `$env:PORT=3123; npm run dev` si le port 3000 est occupé).
 
-Pour activer les vols réels en local, copier `.env.example` vers `.env` et renseigner les clés Amadeus + `SESSION_SECRET`.
+Pour activer les vols réels en local :
+
+```powershell
+npm run env:init      # crée .env + génère SESSION_SECRET
+# renseigner AMADEUS_CLIENT_ID et AMADEUS_CLIENT_SECRET dans .env
+npm run env:check     # teste l'authentification et une recherche de vols Amadeus
+npm run dev
+```
+
+`.env` est ignoré par Git : vos clés ne sont jamais versionnées. Sans clés, le site fonctionne en **mode démonstration** clairement signalé.
 
 ## Déploiement sur Vercel
 
