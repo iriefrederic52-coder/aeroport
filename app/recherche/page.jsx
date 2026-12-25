@@ -21,6 +21,7 @@ function RechercheContent() {
   const [departureWindow, setDepartureWindow] = useState('all');
   const [airlineSelection, setAirlineSelection] = useState([]);
   const [sort, setSort] = useState('price-asc');
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const airlines = useMemo(() => {
     const map = new Map();
@@ -139,8 +140,19 @@ function RechercheContent() {
             <aside className="card filters" aria-label="Filtres">
               <div className="filters-title">
                 <h3>Filtres</h3>
-                <button type="button" className="link-btn" onClick={resetFilters}>Réinitialiser</button>
+                <div className="filters-title-actions">
+                  <button type="button" className="link-btn" onClick={resetFilters}>Réinitialiser</button>
+                  <button
+                    type="button"
+                    className="filters-toggle mobile-only"
+                    aria-expanded={filtersOpen}
+                    onClick={() => setFiltersOpen((v) => !v)}
+                  >
+                    {filtersOpen ? 'Masquer' : 'Afficher'} ▾
+                  </button>
+                </div>
               </div>
+              <div className={`filters-body ${filtersOpen ? 'open' : ''}`}>
               <div className="filter-group">
                 <label htmlFor="maxPrice">Prix maximum <strong>{fmtMoney(maxPrice, currency)}</strong></label>
                 <input
@@ -176,6 +188,7 @@ function RechercheContent() {
                     </label>
                   ))}
                 </div>
+              </div>
               </div>
             </aside>
 

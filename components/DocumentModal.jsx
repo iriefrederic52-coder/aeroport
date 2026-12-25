@@ -43,10 +43,12 @@ export default function DocumentModal() {
               {isBooking && doc.pnr ? <> · PNR : <strong>{doc.pnr}</strong></> : null}
             </div>
             <p><strong>Client :</strong> {doc.client.name} — {doc.client.email}{doc.client.phone ? ` — ${doc.client.phone}` : ''}</p>
-            <table>
-              <thead><tr><th>Trajet</th><th>Horaires</th><th>Compagnie</th><th>Durée</th><th>Escales</th></tr></thead>
-              <tbody>{legs}</tbody>
-            </table>
+            <div className="table-scroll">
+              <table>
+                <thead><tr><th>Trajet</th><th>Horaires</th><th>Compagnie</th><th>Durée</th><th>Escales</th></tr></thead>
+                <tbody>{legs}</tbody>
+              </table>
+            </div>
             {doc.client.notes ? <p><strong>Notes :</strong> {doc.client.notes}</p> : null}
             <div className="doc-total">Montant du billet : {doc.amountFormatted}</div>
             {isBooking ? <p>{doc.message}</p> : null}

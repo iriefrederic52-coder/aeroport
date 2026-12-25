@@ -104,6 +104,14 @@ next.config.mjs        En-têtes de sécurité
 vercel.json            Détection Next.js + en-têtes
 ```
 
+## Responsive & PWA
+
+- **Mobile-first** : navigation par onglets en bas sur téléphone (`components/MobileTabBar.jsx`), filtres repliables sur la page de recherche, champs tactiles ≥ 46 px, respect des zones sûres (`env(safe-area-inset-*)`), modale d'impression en feuille plein écran, adaptation jusqu'à 320 px de large et en paysage.
+- **Installable comme application** : `public/manifest.webmanifest` (`display: standalone`), icônes PNG 192/512 et masquable Android, `apple-touch-icon` et métadonnées iOS, `viewport-fit=cover`, thème navigateur.
+- **Hors ligne** : `public/sw.js` met en cache l'interface et les pages (stratégie réseau prioritaire avec repli hors ligne) ; les routes `/api/*` ne sont jamais mises en cache car les offres et jetons sont dynamiques. Le service worker est enregistré uniquement en production (`npm run build && npm start` ou Vercel).
+- **Invite d'installation** : `components/PwaProvider.jsx` affiche un bandeau « Installer AéroBillet » sur Android/Chrome (événement `beforeinstallprompt`) et les instructions « Partager → Sur l'écran d'accueil » sur iPhone, avec indicateur hors ligne.
+- Pour régénérer les icônes après modification du logo : `node scripts/generate-icons.mjs` (nécessite `sharp`, fourni par Next.js).
+
 ## Notes de production
 
 - **Stateless** : le prix est signé HMAC dans le jeton envoyé au navigateur, vérifié à chaque devis/réservation ; aucune falsification possible et compatibilité avec plusieurs instances serverless.

@@ -8,7 +8,7 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'no-referrer' },
   {
     key: 'Content-Security-Policy',
-    value: `default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}; img-src 'self' data:`,
+    value: `default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''}; img-src 'self' data:; worker-src 'self'; connect-src 'self'; manifest-src 'self'`,
   },
 ];
 
